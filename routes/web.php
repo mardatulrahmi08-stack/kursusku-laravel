@@ -1,50 +1,36 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\CourseController;
-use App\Http\Controllers\EnrollmentController; // <-- PASTIKAN INI ADA DI ATAS
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController; // <-- TAMBAHAN BARU
+
+// Redirect root ke login
+Route::get('/', function () {
+    return redirect()->route('login');
+});
 
 // ==========================================
-// 1. ROUTE BERANDA
+// AUTH ROUTES
 // ==========================================
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.process');
+Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('forgot-password');
+Route::post('/forgot-password', [AuthController::class, 'processForgotPassword'])->name('forgot-password.process');
 
 // ==========================================
-// 2. ROUTE RESOURCE COURSE
+// PROFILE ROUTES
 // ==========================================
-Route::resource('courses', CourseController::class);
+Route::get('/profile', [AuthController::class, 'showProfile'])->name('profile');
+Route::post('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
+Route::post('/profile/password', [AuthController::class, 'changePassword'])->name('profile.password');
 
 // ==========================================
-// 3. ROUTE JSON AVAILABILITY (AJAX)
+// DASHBOARD & NAVIGASI ROUTES (BARU)
 // ==========================================
-Route::get('/courses/{course}/availability', function (int $course) {
-    $availability = [
-        1 => ['course' => 'Web Dasar', 'remaining' => 12],
-        2 => ['course' => 'PHP Dasar', 'remaining' => 8],
-        3 => ['course' => 'Laravel Dasar', 'remaining' => 4],
-    ];
-
-    abort_unless(isset($availability[$course]), 404);
-
-    return response()->json($availability[$course]);
-})->name('courses.availability');
-
-// ==========================================
-// 4. ROUTE ENROLLMENT (PERTEMUAN 12 - BARU)
-// ==========================================
-// Route ini akan menangani:
-// GET  /enrollments        -> index (Laporan)
-// GET  /enrollments/create -> create (Form)
-// POST /enrollments        -> store (Simpan)
-Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
-
-/* 
-======================================================================
-CATATAN: ROUTE LAMA '/pendaftaran' TELAH DIHAPUS/DICOMMENT
-Alasan: Nama route 'enrollments.create' tidak boleh dobel. 
-Route lama menggunakan closure dan data hardcoded, 
-sedangkan route baru menggunakan EnrollmentController dan database.
-======================================================================
-*/
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/course', [DashboardController::class, 'course'])->name('course');
+Route::get('/participant', [DashboardController::class, 'participant'])->name('participant');
+Route::get('/enrollment', [DashboardController::class, 'enrollment'])->name('enrollment');
+Route::get('/akun-staff', [DashboardController::class, 'akunStaff'])->name('akun-staff');
