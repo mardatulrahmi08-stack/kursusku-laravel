@@ -2,42 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request; // ← TAMBAHKAN BARIS INI
-use App\Http\Requests\StoreCourseRequest;
-use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
-    /**
-     * Menampilkan daftar course dengan Search, Filter, dan Pagination
-     */
     public function index(Request $request)
     {
-        // 1. Ambil parameter dari URL
-        $search = trim((string) $request->query('q'));
-        $status = trim((string) $request->query('status'));
-        
-        // 2. Whitelist status yang valid (sesuai panduan + 'active' untuk data lama Anda)
-        $allowedStatuses = ['open', 'closed', 'draft', 'active'];
+        $query = Course::query();
 
-        // 3. Query Builder
-        $courses = Course::query()
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('code', 'like', "%{$search}%")
-                      ->orWhere('name', 'like', "%{$search}%");
-                });
-            })
-            ->when(in_array($status, $allowedStatuses, true), function ($query) use ($status) {
-                $query->where('status', $status);
-            })
-            ->orderBy('name')
-            ->paginate(10)
-            ->withQueryString(); // PENTING: agar q dan status tidak hilang saat pindah halaman
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('code', 'like', "%{$search}%");
+            });
+        }
 
-        // 4. Kirim data ke view
-        return view('courses.index', compact('courses', 'search', 'status'));
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $courses = $query->latest()->paginate(10)->withQueryString();
+
+        return view('courses.index', compact('courses'));
     }
 
     public function create()
@@ -45,12 +33,20 @@ class CourseController extends Controller
         return view('courses.create');
     }
 
-    public function store(StoreCourseRequest $request)
+    public function store(Request $request)
     {
-        Course::create($request->validated());
+        $request->validate([
+            'code'       => 'required|unique:courses,code',
+            'name'       => 'required|string|max:255',
+            'price'      => 'required|numeric|min:0',
+            'quota'      => 'required|integer|min:1',
+            'start_date' => 'required|date',
+            'status'     => 'required|in:open,closed,draft',
+        ]);
 
-        return to_route('courses.index')
-            ->with('success', 'Kursus berhasil ditambahkan.');
+        Course::create($request->all());
+
+        return redirect()->route('courses.index')->with('success', 'Course berhasil ditambahkan.');
     }
 
     public function show(Course $course)
@@ -63,19 +59,25 @@ class CourseController extends Controller
         return view('courses.edit', compact('course'));
     }
 
-    public function update(UpdateCourseRequest $request, Course $course)
+    public function update(Request $request, Course $course)
     {
-        $course->update($request->validated());
+        $request->validate([
+            'code'       => 'required|unique:courses,code,' . $course->id,
+            'name'       => 'required|string|max:255',
+            'price'      => 'required|numeric|min:0',
+            'quota'      => 'required|integer|min:1',
+            'start_date' => 'required|date',
+            'status'     => 'required|in:open,closed,draft',
+        ]);
 
-        return to_route('courses.show', $course)
-            ->with('success', 'Kursus berhasil diperbarui.');
+        $course->update($request->all());
+
+        return redirect()->route('courses.index')->with('success', 'Course berhasil diperbarui.');
     }
 
     public function destroy(Course $course)
     {
         $course->delete();
-
-        return to_route('courses.index')
-            ->with('success', 'Kursus berhasil dihapus.');
+        return redirect()->route('courses.index')->with('success', 'Course berhasil dihapus.');
     }
 }

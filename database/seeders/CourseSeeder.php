@@ -10,26 +10,64 @@ class CourseSeeder extends Seeder
     public function run(): void
     {
         $courses = [
-            ['WEB-101', 'Web Dasar', 300000, 25, 'open'],
-            ['PHP-101', 'PHP Fundamental', 400000, 25, 'open'],
-            ['LRV-101', 'Laravel Dasar', 500000, 20, 'open'],
-            ['SQL-101', 'MySQL Dasar', 350000, 30, 'open'],
-            ['UI-101', 'Bootstrap UI', 300000, 25, 'draft'],
-            ['JS-101', 'JavaScript Dasar', 400000, 20, 'open'],
-            ['AJAX-101', 'jQuery dan Ajax', 450000, 20, 'draft'],
-            ['API-101', 'REST API Dasar', 550000, 18, 'closed'],
+            [
+                'name'       => 'Ajax Praktis',
+                'code'       => 'AJX-01',
+                'status'     => 'open',
+                'price'      => 300000,
+                'quota'      => 20,
+                'start_date' => '2026-11-20',
+                'icon'       => 'bi-lightning-charge',
+            ],
+            [
+                'name'       => 'Blade Template Lanjutan',
+                'code'       => 'BLD-01',
+                'status'     => 'open',
+                'price'      => 300000,
+                'quota'      => 20,
+                'start_date' => '2026-11-09',
+                'icon'       => 'bi-palette',
+            ],
+            [
+                'name'       => 'Bootstrap Dasar',
+                'code'       => 'BST-01',
+                'status'     => 'open',
+                'price'      => 225000,
+                'quota'      => 30,
+                'start_date' => '2026-11-24',
+                'icon'       => 'bi-bootstrap',
+            ],
+            [
+                'name'       => 'Database Review',
+                'code'       => 'DB-03',
+                'status'     => 'closed',
+                'price'      => 350000,
+                'quota'      => 20,
+                'start_date' => '2026-11-07',
+                'icon'       => 'bi-database',
+            ],
+            [
+                'name'       => 'Eloquent Relations',
+                'code'       => 'ELQ-01',
+                'status'     => 'draft',
+                'price'      => 400000,
+                'quota'      => 20,
+                'start_date' => '2026-11-11',
+                'icon'       => 'bi-diagram-3',
+            ],
+            [
+                'name'       => 'Git dan GitHub',
+                'code'       => 'GIT-01',
+                'status'     => 'open',
+                'price'      => 200000,
+                'quota'      => 30,
+                'start_date' => '2026-11-26',
+                'icon'       => 'bi-git',
+            ],
         ];
 
-        foreach ($courses as $i => $item) {
-            Course::create([
-                'code' => $item[0],
-                'name' => $item[1],
-                'description' => 'Data latihan KursusKu.',
-                'fee' => $item[2],
-                'quota' => $item[3],
-                'start_date' => now()->addDays(7 + ($i * 7))->toDateString(),
-                'status' => $item[4],
-            ]);
+        foreach ($courses as $course) {
+            Course::create($course);
         }
     }
 }

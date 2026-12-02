@@ -49,8 +49,8 @@ class AuthController extends Controller
                 'last_login' => now(),
             ]);
 
-            // Redirect ke halaman profil
-            return redirect()->route('profile')->with('success', 'Login berhasil! Selamat datang, ' . $user->nama_lengkap);
+            // ✅ PERBAIKAN: Redirect ke dashboard, BUKAN profile
+            return redirect()->route('dashboard')->with('success', 'Login berhasil! Selamat datang, ' . $user->nama_lengkap);
         }
 
         // Jika gagal, kembali ke login dengan pesan error
@@ -111,7 +111,7 @@ class AuthController extends Controller
 
         $request->validate([
             'current_password' => 'required',
-            'new_password' => 'required|min:8|confirmed', // 'confirmed' otomatis cek field 'new_password_confirmation'
+            'new_password' => 'required|min:8|confirmed',
         ], [
             'new_password.confirmed' => 'Konfirmasi password baru tidak cocok.',
             'new_password.min' => 'Password baru minimal 8 karakter.',
@@ -153,8 +153,6 @@ class AuthController extends Controller
         $user = DB::table('users')->where('email', $request->email)->first();
 
         if ($user) {
-            // Di dunia nyata, di sini kita kirim email. 
-            // Untuk UAS, kita tampilkan token saja sebagai bukti fitur berjalan.
             $token = bin2hex(random_bytes(16));
             
             DB::table('users')->where('id', $user->id)->update([

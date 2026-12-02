@@ -2,51 +2,84 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Course;
+use App\Models\Participant;
+use App\Models\Enrollment;
 
 class DashboardController extends Controller
 {
-    // Fungsi helper untuk memastikan user sudah login
-    private function getUser()
-    {
-        if (!session('user_id')) {
-            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
-        }
-        return DB::table('users')->where('id', session('user_id'))->first();
-    }
-
     public function index()
     {
-        $user = $this->getUser();
-        if (is_object($user) === false) return $user; // Jika redirect, kembalikan
-        return view('dashboard.index', compact('user'));
+        $user = DB::table('users')->where('id', session('user_id'))->first();
+
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $totalCourse = Course::count();
+        $courseOpen = Course::where('status', 'open')->count();
+        $totalParticipant = Participant::count();
+        $totalEnrollment = Enrollment::count();
+
+        return view('dashboard.index', compact(
+            'user',
+            'totalCourse',
+            'courseOpen',
+            'totalParticipant',
+            'totalEnrollment'
+        ));
     }
 
     public function course()
     {
-        $user = $this->getUser();
-        if (is_object($user) === false) return $user;
-        return view('dashboard.course', compact('user'));
+        $user = DB::table('users')->where('id', session('user_id'))->first();
+
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        // ✅ WAJIB: Ambil data courses
+        $courses = Course::orderBy('id', 'asc')->get();
+
+        return view('dashboard.course', compact('user', 'courses'));
     }
 
     public function participant()
     {
-        $user = $this->getUser();
-        if (is_object($user) === false) return $user;
-        return view('dashboard.participant', compact('user'));
+        $user = DB::table('users')->where('id', session('user_id'))->first();
+
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $participants = Participant::orderBy('id', 'asc')->get();
+
+        return view('dashboard.participant', compact('user', 'participants'));
     }
 
     public function enrollment()
     {
-        $user = $this->getUser();
-        if (is_object($user) === false) return $user;
-        return view('dashboard.enrollment', compact('user'));
+        $user = DB::table('users')->where('id', session('user_id'))->first();
+
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $enrollments = Enrollment::with(['course', 'participant'])->get();
+
+        return view('dashboard.enrollment', compact('user', 'enrollments'));
     }
 
     public function akunStaff()
     {
-        $user = $this->getUser();
-        if (is_object($user) === false) return $user;
+        $user = DB::table('users')->where('id', session('user_id'))->first();
+
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
         return view('dashboard.akun-staff', compact('user'));
     }
 }

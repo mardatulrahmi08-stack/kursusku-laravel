@@ -1,113 +1,103 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - KurusKu</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        magenta: {
-                            50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8',
-                            300: '#f9a8d4', 400: '#f472b6', 500: '#ec4899',
-                            600: '#db2777', 700: '#be185d', 800: '#9d174d', 900: '#831843'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-</head>
-<body class="bg-magenta-50/50 min-h-screen font-sans">
+@extends('layouts.app')
 
-<nav class="bg-white border-b border-magenta-100 sticky top-0 z-50 shadow-sm">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="flex items-center justify-between h-16">
-            <div class="flex items-center space-x-10">
-                <a href="{{ route('dashboard') }}" class="flex items-center space-x-2">
-                    <div class="w-8 h-8 bg-magenta-600 rounded-lg flex items-center justify-center">
-                        <span class="text-white font-bold text-lg">K</span>
+@section('title', 'Dashboard - KursusKu')
+
+@section('content')
+<div class="main-container">
+
+    <div class="label-pink">STAFF DASHBOARD</div>
+    <h1 class="page-title">Halo, {{ $user->nama_lengkap ?? $user->username ?? 'Operator Kursus' }} 👋</h1>
+    <p class="page-subtitle">Ringkasan data operasional KursusKu.</p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Total Course</div>
+                <div class="stat-value" style="color: #0ea5e9;">{{ $totalCourse ?? 0 }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Course Open</div>
+                <div class="stat-value" style="color: #10b981;">{{ $courseOpen ?? 0 }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Participant</div>
+                <div class="stat-value" style="color: #f59e0b;">{{ $totalParticipant ?? 0 }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-label">Enrollment</div>
+                <div class="stat-value" style="color: #ef4444;">{{ $totalEnrollment ?? 0 }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-lg-7">
+            <div class="section-box">
+                <div class="mb-3">
+                    <div class="label-pink">ROLE BASED ACCESS CONTROL</div>
+                    <h2 class="section-title mb-0">Hak akses {{ ucfirst($user->role ?? 'Admin') }}</h2>
+                </div>
+
+                <table class="table-rbac">
+                    <thead>
+                        <tr>
+                            <th>Fitur</th>
+                            <th class="text-center">Admin</th>
+                            <th class="text-center">Operator</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Lihat dashboard & data operasional</td><td class="text-center fw-bold">Ya</td><td class="text-center">Ya</td></tr>
+                        <tr><td>Tambah / edit Course & Participant</td><td class="text-center fw-bold">Ya</td><td class="text-center">Ya</td></tr>
+                        <tr><td>Tambah Enrollment</td><td class="text-center fw-bold">Ya</td><td class="text-center">Ya</td></tr>
+                        <tr><td>Delete Course & Participant</td><td class="text-center fw-bold">Ya</td><td class="text-center" style="color:#ef4444;">Tidak</td></tr>
+                        <tr><td>Kelola akun Admin / Operator</td><td class="text-center fw-bold">Ya</td><td class="text-center" style="color:#ef4444;">Tidak</td></tr>
+                        <tr><td>Edit profil & password sendiri</td><td class="text-center fw-bold">Ya</td><td class="text-center">Ya</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="section-box">
+                <div class="mb-3">
+                    <div class="label-pink">INFO PROFIL</div>
+                </div>
+
+                <div class="d-flex align-items-center mb-4">
+                    <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#e91e63,#b02a5b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin-right:15px;">
+                        {{ strtoupper(substr($user->nama_lengkap ?? $user->username ?? 'A', 0, 1)) }}
                     </div>
-                    <span class="text-xl font-bold text-gray-900">KurusKu</span>
+                    <div>
+                        <div style="font-size:1.1rem;font-weight:700;color:var(--ink);">{{ $user->nama_lengkap ?? $user->username }}</div>
+                        <span class="badge-status" style="background:var(--pink-light);color:var(--pink);margin-top:4px;">{{ ucfirst($user->role) }}</span>
+                    </div>
+                </div>
+
+                <div style="background:var(--pink-bg);border-radius:10px;padding:15px;margin-bottom:15px;">
+                    <div style="margin-bottom:10px;">
+                        <span style="color:var(--muted);font-size:0.85rem;">Email</span>
+                        <div style="font-weight:600;color:var(--ink);">{{ $user->email }}</div>
+                    </div>
+                    <div>
+                        <span style="color:var(--muted);font-size:0.85rem;">Login Terakhir</span>
+                        <div style="font-weight:600;color:var(--ink);">{{ $user->last_login ? \Carbon\Carbon::parse($user->last_login)->format('d/m/Y H:i') : 'Belum pernah login' }}</div>
+                    </div>
+                </div>
+
+                <a href="{{ route('profile') }}" class="btn-pink-solid" style="width:100%;text-align:center;display:block;text-decoration:none;">
+                    <i class="bi bi-person-circle"></i> Lihat Profil Saya
                 </a>
-                <div class="hidden md:flex items-center space-x-1">
-                    <a href="{{ route('dashboard') }}" class="px-4 py-2 text-sm font-medium text-magenta-600 bg-magenta-50 rounded-lg">Beranda</a>
-                    <a href="{{ route('course') }}" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-magenta-600 hover:bg-magenta-50 rounded-lg">Course</a>
-                    <a href="{{ route('participant') }}" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-magenta-600 hover:bg-magenta-50 rounded-lg">Participant</a>
-                    <a href="{{ route('enrollment') }}" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-magenta-600 hover:bg-magenta-50 rounded-lg">Enrollment</a>
-                    <a href="{{ route('akun-staff') }}" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-magenta-600 hover:bg-magenta-50 rounded-lg">Akun Staff</a>
-                </div>
-            </div>
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 bg-magenta-600 rounded-full flex items-center justify-center">
-                    <span class="text-white font-bold text-sm">{{ substr($user->nama_lengkap ?? 'A', 0, 1) }}</span>
-                </div>
-                <span class="text-sm font-semibold text-gray-800">{{ $user->nama_lengkap ?? 'Admin' }}</span>
             </div>
         </div>
-    </div>
-</nav>
 
-<main class="max-w-7xl mx-auto px-6 py-10">
-    <div class="mb-8">
-        <p class="text-xs font-bold tracking-[0.2em] text-magenta-600 uppercase mb-2">Dashboard</p>
-        <h1 class="text-3xl font-bold text-gray-900">Selamat Datang, {{ $user->nama_lengkap ?? 'Admin' }} 👋</h1>
-        <p class="text-sm text-gray-500 mt-1">Ringkasan aktivitas pembelajaran Anda hari ini.</p>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-2xl border border-magenta-100 p-6 shadow-sm">
-            <div class="w-12 h-12 bg-magenta-100 rounded-xl flex items-center justify-center mb-4">
-                <svg class="w-6 h-6 text-magenta-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900">24</h3>
-            <p class="text-sm text-gray-500">Total Course</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-magenta-100 p-6 shadow-sm">
-            <div class="w-12 h-12 bg-magenta-100 rounded-xl flex items-center justify-center mb-4">
-                <svg class="w-6 h-6 text-magenta-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900">156</h3>
-            <p class="text-sm text-gray-500">Total Participant</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-magenta-100 p-6 shadow-sm">
-            <div class="w-12 h-12 bg-magenta-100 rounded-xl flex items-center justify-center mb-4">
-                <svg class="w-6 h-6 text-magenta-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900">89</h3>
-            <p class="text-sm text-gray-500">Enrollment Aktif</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-magenta-100 p-6 shadow-sm">
-            <div class="w-12 h-12 bg-magenta-100 rounded-xl flex items-center justify-center mb-4">
-                <svg class="w-6 h-6 text-magenta-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <h3 class="text-2xl font-bold text-gray-900">98%</h3>
-            <p class="text-sm text-gray-500">Tingkat Kehadiran</p>
-        </div>
-    </div>
-
-    <div class="bg-white rounded-2xl border border-magenta-100 p-6 shadow-sm">
-        <h3 class="text-lg font-bold text-gray-900 mb-4">Aktivitas Terbaru</h3>
-        <div class="space-y-4">
-            <div class="flex items-center space-x-4 p-4 bg-magenta-50/50 rounded-lg">
-                <div class="w-10 h-10 bg-magenta-500 rounded-full flex items-center justify-center text-white text-lg">+</div>
-                <div class="flex-1">
-                    <p class="text-sm font-medium text-gray-900">Course baru "Pemrograman Web" ditambahkan</p>
-                    <p class="text-xs text-gray-500">2 jam yang lalu</p>
-                </div>
-            </div>
-            <div class="flex items-center space-x-4 p-4 bg-magenta-50/50 rounded-lg">
-                <div class="w-10 h-10 bg-magenta-400 rounded-full flex items-center justify-center text-white text-lg">👥</div>
-                <div class="flex-1">
-                    <p class="text-sm font-medium text-gray-900">15 mahasiswa baru enrolled ke course "Basis Data"</p>
-                    <p class="text-xs text-gray-500">5 jam yang lalu</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</main>
-</body>
-</html>
+</div>
+@endsection
